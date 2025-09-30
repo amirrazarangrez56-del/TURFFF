@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="Book your favorite turf slots easily and quickly">
+    <title>Turf Booking System</title>
+    <link rel="manifest" href="manifest.json">
+<style>
+:root {
+    --primary-gradient-start: #896c6ca8;
+    --primary-gradient-end: #896c6ca8;
+    --card-bg: #896C6C;
+    --primary-color: #3E5879;
+    --secondary-color: #00ff6a9a;
+    --danger-color: #e74d3c96;
+    --pending-color: #ff000085;
+    --text-color: #333;
+    --header-text-color: #2c3e50;
+    --subtitle-color: #7f8c8d;
+    --input-border: #e1e5e9;
+    --modal-bg: rgba(0, 0, 0, 0.7);
+}
+
+/* Reset & base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+    min-height: 100vh;
+    color: var(--text-color);
+    padding: 10px;
+}
+
+.container {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Header */
+.app-header {
+    text-align: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.main-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--header-text-color);
+    margin-bottom: 5px;
+}
+
+.company-subtitle {
+    font-size: 14px;
+    color: var(--subtitle-color);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--modal-bg);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 24px;
+    cursor: pointer;
+    color: #aaa;
+}
+
+.close:hover {
+    color: #333;
+}
+
+/* Form */
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 2px solid var(--input-border);
+    border-radius: 8px;
+    font-size: 16px;
+    color: var(--text-color);
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+    color: var(--text-color);
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 10px 0;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+/* Navigation */
+.nav-tabs {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    flex-wrap: wrap;
+}
+
+.nav-tab {
+    flex: 1;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.nav-tab.active {
+    background: linear-gradient(135deg, var(--primary-gradient-start) 0%, var(--primary-gradient-end) 100%);
+    color: var(--text-color);
+}
+
+/* Tab content */
+.tab-content {
+    display: none;
+    padding: 15px;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Turf grid */
+.turfs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.turf-card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+/* Turf Card Image */
+.turf-image {
+    width: 100%;
+    height: auto; /* maintain aspect ratio */
+    max-height: 160px; /* limit height */
+    object-fit: cover; /* cover card nicely */
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+/* Image Slider */
+.image-slider {
+    position: relative;
+    width: 100%;
+    height: 200px; /* default slider height */
+    max-height: 40vh; /* responsive on mobile */
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.slider-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.slider-image.active {
+    display: block;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+    .turf-image {
+        max-height: 120px; /* smaller on mobile */
+    }
+    
+    .image-slider {
+        height: 180px;
+    }
+}
+
+@media (max-width: 400px) {
+    .turf-image {
+        max-height: 100px; 
+    }
+    
+    .image-slider {
+        height: 150px;
+    }
+}
+
+.turf-info {
+    padding: 15px;
+}
+
+.turf-name {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text-color);
+}
+
+.turf-price {
+    color: var(--secondary-color);
+    font-weight: 600;
+}
+
+/* Search */
+.search-bar {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--input-border);
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 16px;
+    color: var(--text-color);
+}
+
+/* Booking items */
+.booking-item {
+    background: var(--card-bg);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border-left: 4px solid var(--primary-color);
+    color: var(--text-color);
+}
+
+.status-pending {
+    color: var(--pending-color);
+    font-weight: 600;
+}
+
+.status-confirmed {
+    color: var(--secondary-color);
+    font-weight: 600;
+}
+
+.status-cancelled {
+    color: var(--danger-color);
+    font-weight: 600;
+}
+
+/* Slots */
+.slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.slot.available {
+    background: #e8f5e8;
+    color: var(--secondary-color);
+    border: 1px solid var(--secondary-color);
+}
+
+.slot.selected {
+    background: var(--primary-color);
+    color: var(--text-color);
+}
+
+.slot.booked {
+    background: #f8d7da;
+    color: var(--danger-color);
+    cursor: not-allowed;
+}
+
+/* Spinner */
+.loading-spinner {
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+}
+
+.spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (min-width: 600px) {
+    .container { max-width: 600px; }
+    .turfs-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 900px) {
+    body { padding: 20px; }
+    .container { max-width: 900px; }
+    .turfs-grid { grid-template-columns: repeat(3, 1fr); }
+}
+#bookingDate {
+    width: 100%;
+    max-width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border: 2px solid var(--input-border);
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+/* Ensure slots container wraps correctly */
+#slotsContainer {
+    margin-top: 10px;
+    overflow-x: auto; /* allows horizontal scroll if needed */
+}
+
+/* Slots grid responsive */
+.slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 8px;
+}
+
+/* Modal scroll for smaller screens */
+.modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* Small screens adjustments */
+@media (max-width: 500px) {
+    #bookingDate {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    .slots-grid {
+        grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+    }
+
+    .slot {
+        font-size: 12px;
+        padding: 6px;
+    }
+}
+
+.user-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+}
+
+.slider-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.slider-controls button {
+    width: auto;
+    padding: 8px 15px;
+}
+
+.slot {
+    padding: 8px;
+    text-align: center;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <!-- App Header -->
+        <div class="app-header">
+            <h1 class="main-title">Turf Booking System</h1>
+            <p class="company-subtitle">Book your favorite turf easily</p>
+        </div>
+        
+        <!-- Login Modal -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('loginModal')">&times;</span>
+                <h2>Login</h2>
+                <div id="loginForm">
+                    <input type="text" id="loginPhone" placeholder="Phone Number" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button onclick="login()">Login</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        Don't have an account? 
+                        <a href="#" onclick="showRegister()" style="color: #667eea;">Register</a>
+                    </p>
+                </div>
+                
+                <div id="registerForm" style="display: none;">
+                    <input type="text" id="registerName" placeholder="Full Name" required>
+                    <input type="text" id="registerPhone" placeholder="Phone Number" required>
+                    <input type="password" id="registerPassword" placeholder="Password" required>   
+                    <button onclick="register()">Register</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        Already have an account? 
+                        <a href="#" onclick="showLogin()" style="color: #667eea;">Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content (initially hidden) -->
+        <div id="mainContent" style="display: none;">
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="showTab('turfs')">Turfs</div>
+                <div class="nav-tab" onclick="showTab('bookings')">My Bookings</div>
+            </div>
+            
+            <!-- User Info -->
+            <div class="user-info">
+                <span style="margin-left: 10px;" id="userName">User</span>
+                <button onclick="logout()" style="width: auto; padding: 8px 15px;">Logout</button>
+            </div>
+            
+            <!-- Turfs Tab -->
+            <div id="turfsTab" class="tab-content active">
+                <input type="text" id="searchBar" class="search-bar" placeholder="Search turfs..." oninput="searchTurfs()">
+                <div id="turfsGrid" class="turfs-grid">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bookings Tab -->
+            <div id="bookingsTab" class="tab-content">
+                <div id="userBookings">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Turf Detail Modal -->
+        <div id="turfDetailModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('turfDetailModal')">&times;</span>
+                <div id="turfDetailContent"></div>
+            </div>
+        </div>
+        
+        <!-- UPI Payment Modal -->
+        <div id="upiModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('upiModal')">&times;</span>
+                <h2>Pay via UPI</h2>
+                <p>Scan this QR code to pay:</p>
+                <canvas id="upiQrCode"></canvas>
+                <p id="upiText"></p>
+                <p style="margin-top:10px; color:gray; font-size:14px;">After payment, we will confirm your booking.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://uomimcqtpfjkmuubzzrp.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvbWltY3F0cGZqa211dWJ6enJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwNzAzNTgsImV4cCI6MjA3NDY0NjM1OH0.fVpF21I93OT4fW3G56e8yHNizQTEMInxkR06vY-N35Q';    
+        
+        // Initialize Supabase client
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        // Global variables
+        let currentUser = null;
+        let turfs = [];
+        let bookings = [];
+        let selectedSlots = [];
+        let selectedDate = '';
+        let currentTurf = null;
+        let currentImageIndex = 0;
+        
+        // Initialize the application
+        window.onload = async function() {
+            await checkAuth();
+            setupPWA();
+        };
+        
+        // Check if user is authenticated
+        async function checkAuth() {
+            const user = localStorage.getItem('currentUser');
+            if (user) {
+                currentUser = JSON.parse(user);
+                showMainContent();
+                loadTurfs();
+            } else {
+                showModal('loginModal');
+            }
+        }
+        
+        // Show main content area
+        function showMainContent() {
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('userName').textContent = currentUser.full_name;
+        }
+        
+        // Show login form
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+        
+        // Show register form
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+        
+        // Login function - FIXED VERSION
+        async function login() {
+            const phone = document.getElementById('loginPhone').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            if (!phone || !password) {
+                alert('Please enter both phone number and password');
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('phone', phone)
+                    .eq('password', password);
+                    
+                if (error) {
+                    console.error('Login error:', error);
+                    alert('Login failed. Please try again.');
+                    return;
+                }
+                
+                if (!data || data.length === 0) {
+                    alert('Invalid credentials. Please try again.');
+                    return;
+                }
+                
+                currentUser = data[0];
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                closeModal('loginModal');
+                showMainContent();
+                loadTurfs();
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Login failed. Please try again.');
+            }
+        }
+        
+        // Register function
+        async function register() {
+            const name = document.getElementById('registerName').value.trim();
+            const phone = document.getElementById('registerPhone').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+            
+            if (!name || !phone || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            try {
+                // Check if user already exists
+                const { data: existingUser, error: checkError } = await supabase
+                    .from('users')
+                    .select('phone')
+                    .eq('phone', phone);
+                    
+                if (checkError) {
+                    console.error('Check user error:', checkError);
+                    alert('Registration failed. Please try again.');
+                    return;
+                }
+                
+                if (existingUser && existingUser.length > 0) {
+                    alert('User with this phone number already exists');
+                    return;
+                }
+                
+                // Create new user
+                const { data, error } = await supabase
+                    .from('users')
+                    .insert([{ full_name: name, phone: phone, password: password }])
+                    .select();
+                    
+                if (error) {
+                    console.error('Registration error:', error);
+                    alert('Registration failed. Please try again.');
+                    return;
+                }
+                
+                alert('Registration successful! Please login.');
+                showLogin();
+                
+                // Clear form
+                document.getElementById('registerName').value = '';
+                document.getElementById('registerPhone').value = '';
+                document.getElementById('registerPassword').value = '';
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed. Please try again.');
+            }
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            document.getElementById('mainContent').style.display = 'none';
+            showModal('loginModal');
+        }
+        
+        // Load turfs from database
+        async function loadTurfs() {
+            try {
+                const { data, error } = await supabase
+                    .from('turfs')
+                    .select('*')
+                    .order('name');
+                    
+                if (error) {
+                    console.error('Error loading turfs:', error);
+                    document.getElementById('turfsGrid').innerHTML = '<p>Error loading turfs. Please try again.</p>';
+                    return;
+                }
+                
+                turfs = data;
+                displayTurfs(turfs);
+            } catch (error) {
+                console.error('Error loading turfs:', error);
+                document.getElementById('turfsGrid').innerHTML = '<p>Error loading turfs. Please try again.</p>';
+            }
+        }
+        
+        // Display turfs in grid
+        function displayTurfs(turfsList) {
+            const grid = document.getElementById('turfsGrid');
+            
+            if (!turfsList || turfsList.length === 0) {
+                grid.innerHTML = '<p>No turfs available</p>';
+                return;
+            }
+            
+            let html = '';
+            turfsList.forEach(turf => {
+                const imageUrl = turf.image_urls ? turf.image_urls.split(',')[0] : '';
+                html += `
+                    <div class="turf-card" onclick="showTurfDetail(${turf.id})">
+                        <img src="${imageUrl || 'https://via.placeholder.com/300x160?text=No+Image'}" alt="${turf.name}" class="turf-image">
+                        <div class="turf-info">
+                            <div class="turf-name">${turf.name}</div>
+                            <div class="turf-price">₹${turf.price_per_hour}/hour</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            grid.innerHTML = html;
+        }
+        
+        // Search turfs
+        function searchTurfs() {
+            const query = document.getElementById('searchBar').value.toLowerCase();
+            
+            if (!query) {
+                displayTurfs(turfs);
+                return;
+            }
+            
+            const filteredTurfs = turfs.filter(turf => 
+                turf.name.toLowerCase().includes(query) || 
+                (turf.description && turf.description.toLowerCase().includes(query))
+            );
+            
+            displayTurfs(filteredTurfs);
+        }
+        
+        // Show turf detail
+        async function showTurfDetail(turfId) {
+            try {
+                const { data, error } = await supabase
+                    .from('turfs')
+                    .select('*')
+                    .eq('id', turfId)
+                    .single();
+                    
+                if (error) {
+                    alert('Error loading turf details');
+                    return;
+                }
+                
+                currentTurf = data;
+                displayTurfDetail(currentTurf);
+                showModal('turfDetailModal');
+            } catch (error) {
+                console.error('Error loading turf details:', error);
+                alert('Error loading turf details');
+            }
+        }
+        
+        // Display turf detail
+        function displayTurfDetail(turf) {
+            const content = document.getElementById('turfDetailContent');
+            const images = turf.image_urls ? turf.image_urls.split(',') : [];
+            currentImageIndex = 0;
+            
+            let imagesHtml = '';
+            if (images.length > 0) {
+                imagesHtml = `
+                    <div class="image-slider">
+                        ${images.map((img, index) => 
+                            `<img src="${img}" class="slider-image ${index === 0 ? 'active' : ''}" alt="${turf.name}">`
+                        ).join('')}
+                    </div>
+                    ${images.length > 1 ? `
+                        <div class="slider-controls">
+                            <button onclick="changeImage(-1)">Previous</button>
+                            <button onclick="changeImage(1)">Next</button>
+                        </div>
+                    ` : ''}
+                `;
+            }
+            
+            content.innerHTML = `
+                ${imagesHtml}
+                <h2>${turf.name}</h2>
+                <p>${turf.description || 'No description available'}</p>
+                <p><strong>Price:</strong> ₹${turf.price_per_hour}/hour</p>
+                <p><strong>Address:</strong> ${turf.address || 'Not specified'}</p>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Book Slots</h3>
+                    <input type="date" id="bookingDate" min="${new Date().toISOString().split('T')[0]}" onchange="loadAvailableSlots()">
+                    
+                    <div id="slotsContainer">
+                        <p>Please select a date to view available slots</p>
+                    </div>
+                    
+                    <div id="bookingControls" style="display: none; margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <p>Selected slots: <span id="selectedSlotsCount">0</span></p>
+                        <p>Total price: ₹<span id="totalPrice">0</span></p>
+                        <button onclick="bookSlots()">Book Now</button>
+                    </div>
+                </div>
+            `;
+            
+            selectedSlots = [];
+            selectedDate = '';
+        }
+        
+        // Change image in slider
+        function changeImage(direction) {
+            const images = document.querySelectorAll('.slider-image');
+            images[currentImageIndex].classList.remove('active');
+            
+            currentImageIndex += direction;
+            
+            if (currentImageIndex >= images.length) {
+                currentImageIndex = 0;
+            } else if (currentImageIndex < 0) {
+                currentImageIndex = images.length - 1;
+            }
+            
+            images[currentImageIndex].classList.add('active');
+        }
+        
+        // Load available slots for selected date
+        async function loadAvailableSlots() {
+            selectedDate = document.getElementById('bookingDate').value;
+            if (!selectedDate) return;
+            
+            try {
+                // Get already booked slots for this turf and date
+                const { data: bookingsData, error } = await supabase
+                    .from('bookings')
+                    .select('time_slots')
+                    .eq('turf_id', currentTurf.id)
+                    .eq('booking_date', selectedDate)
+                    .in('status', ['confirmed', 'pending']);
+                    
+                if (error) {
+                    console.error('Error loading bookings:', error);
+                    return;
+                }
+                
+                // Extract booked slots
+                const bookedSlots = [];
+                bookingsData.forEach(booking => {
+                    if (booking.time_slots) {
+                        const slots = booking.time_slots.split(',');
+                        bookedSlots.push(...slots);
+                    }
+                });
+                
+                // Generate all possible time slots (assuming 1-hour slots from 6 AM to 10 PM)
+                const allSlots = [];
+                for (let hour = 6; hour <= 22; hour++) {
+                    const slot = `${hour}:00-${hour + 1}:00`;
+                    allSlots.push(slot);
+                }
+                
+                // Display slots
+                const container = document.getElementById('slotsContainer');
+                let html = '<div class="slots-grid">';
+                
+                allSlots.forEach(slot => {
+                    const isBooked = bookedSlots.includes(slot);
+                    html += `
+                        <div class="slot ${isBooked ? 'booked' : 'available'}" 
+                             ${!isBooked ? `onclick="toggleSlot('${slot}')"` : ''}
+                             data-slot="${slot}">
+                            ${slot}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error loading available slots:', error);
+            }
+        }
+        
+        // Toggle slot selection
+        function toggleSlot(slot) {
+            const slotElement = document.querySelector(`[data-slot="${slot}"]`);
+
+            if (selectedSlots.includes(slot)) {
+                // deselect
+                selectedSlots = selectedSlots.filter(s => s !== slot);
+                slotElement.classList.remove('selected');
+            } else {
+                // select
+                selectedSlots.push(slot);
+                slotElement.classList.add('selected');
+            }
+
+            // Make sure booking controls update
+            updateBookingControls();
+        }
+        
+        // Update booking controls
+        function updateBookingControls() {
+            const controls = document.getElementById('bookingControls');
+            const count = document.getElementById('selectedSlotsCount');
+            const price = document.getElementById('totalPrice');
+
+            if (count) count.textContent = selectedSlots.length;
+            if (price) price.textContent = selectedSlots.length * currentTurf.price_per_hour;
+
+            if (controls) {
+                controls.style.display = selectedSlots.length > 0 ? 'block' : 'none';
+            }
+        }
+        
+        // Book slots and show UPI QR code
+        async function bookSlots() {
+            selectedDate = document.getElementById('bookingDate').value;
+            if (selectedSlots.length === 0 || !selectedDate) {
+                alert('Please select date and slots');
+                return;
+            }
+
+            try {
+                const totalPrice = selectedSlots.length * currentTurf.price_per_hour;
+
+                const { data, error } = await supabase
+                    .from('bookings')
+                    .insert([{
+                        turf_id: currentTurf.id,
+                        user_id: currentUser.id,
+                        user_name: currentUser.full_name,
+                        user_phone: currentUser.phone,
+                        booking_date: selectedDate,
+                        time_slots: selectedSlots.join(','),
+                        total_hours: selectedSlots.length,
+                        total_price: totalPrice,
+                        status: 'pending'
+                    }])
+                    .select();
+
+                if (error) {
+                    alert('Booking failed. Please try again.');
+                    return;
+                }
+
+                // Generate UPI link
+                const upiId = "myupiID@id"; // apna UPI ID yahan daalo
+                const upiUrl = `upi://pay?pa=${upiId}&pn=TurfBooking&am=${totalPrice}&cu=INR&tn=Booking`;
+
+                // Show QR Modal
+                showModal('upiModal');
+                const qrContainer = document.getElementById('upiQrCode');
+                qrContainer.innerHTML = "";
+                QRCode.toCanvas(qrContainer, upiUrl, { width: 200 }, function (err) {
+                    if (err) console.error(err);
+                });
+
+                document.getElementById("upiText").innerText = 
+                    `Or pay directly to: ${upiId}, Amount: ₹${totalPrice}`;
+
+            } catch (error) {
+                console.error('Booking error:', error);
+                alert('Booking failed. Please try again.');
+            }
+        }
+        
+        // Load user bookings
+        async function loadUserBookings() {
+            try {
+                const { data, error } = await supabase
+                    .from('bookings')
+                    .select('*, turfs(name)')
+                    .eq('user_id', currentUser.id)
+                    .order('created_at', { ascending: false });
+                    
+                if (error) {
+                    console.error('Error loading bookings:', error);
+                    document.getElementById('userBookings').innerHTML = '<p>Error loading bookings</p>';
+                    return;
+                }
+                
+                bookings = data;
+                displayUserBookings();
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+                document.getElementById('userBookings').innerHTML = '<p>Error loading bookings</p>';
+            }
+        }
+        
+        // Display user bookings
+        function displayUserBookings() {
+            const container = document.getElementById('userBookings');
+            
+            if (!bookings || bookings.length === 0) {
+                container.innerHTML = '<p>No bookings found</p>';
+                return;
+            }
+            
+            let html = '';
+            bookings.forEach(booking => {
+                html += `
+                    <div class="booking-item">
+                        <h3>${booking.turfs.name}</h3>
+                        <p><strong>Date:</strong> ${new Date(booking.booking_date).toLocaleDateString()}</p>
+                        <p><strong>Time Slots:</strong> ${booking.time_slots}</p>
+                        <p><strong>Total Hours:</strong> ${booking.total_hours}</p>
+                        <p><strong>Total Price:</strong> ₹${booking.total_price}</p>
+                        <p><strong>Status:</strong> <span class="status-${booking.status}">${booking.status}</span></p>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Show tab content
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load data if needed
+            if (tabName === 'bookings') {
+                loadUserBookings();
+            }
+        }
+        
+        // Show modal
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+        
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }a
+        }
+        
+        // PWA setup
+        function setupPWA() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(error => console.log('SW registration failed'));
+            }
+        }
+    </script>
+</body>
+</html> 
+
